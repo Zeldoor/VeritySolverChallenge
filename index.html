@@ -449,7 +449,7 @@ function renderMode(){
   const insideMode=state.challenge && state.insideMode;
   $('insideMode').disabled=!state.challenge;
   $('insideMode').checked=insideMode;
-  $('modeLabel').textContent=insideMode?'Dentro':'Dentro';
+  $('modeLabel').textContent=insideMode?'Dentro':'Fuori';
   $('modeWrap').classList.toggle('on',insideMode);
   $('modeWrap').classList.toggle('disabled',!state.challenge);
   $('outsideSection').hidden=insideMode;
@@ -468,7 +468,10 @@ function renderMode(){
     if(keep===state.who) msg='La serratura coincide con la tua forma: ricontrolla i callout.';
     else discard=SYM_KEYS.find(k=>k!==state.who&&k!==keep);
   }
-  $('discardResult').innerHTML=discard?`${svg(discard)}<span class="nm">${SYM[discard]}</span>`:`<span class="msg">${msg}</span>`;
+  const destination=discard?locks.indexOf(discard):-1;
+  $('discardResult').innerHTML=discard&&destination>=0
+    ?`<span class="half"><span class="sym" title="${SYM[discard]}">${svg(discard)}<span class="nm">${SYM[discard]}</span></span><span class="arr" aria-label="da mettere in">→</span><span class="dir">${LANES[destination]}</span></span>`
+    :`<span class="msg">${msg}</span>`;
 }
 function render(){renderPickers();renderResult();renderMode()}
 
@@ -499,7 +502,7 @@ document.addEventListener('click',e=>{
     const i=+b.dataset.out,k=b.dataset.k;
     state.outside[i]=state.outside[i]===k?'':k; render();
   }else if(b.id==='reset'){
-    state.inside=['','',''];state.outside=['','',''];state.who='';state.locks=['','',''];$('callouts').value='';render();$('callouts').focus();
+    state.inside=['','',''];state.outside=['','',''];state.who='';state.locks=['','',''];state.insideMode=false;$('callouts').value='';render();$('callouts').focus();
   }
 });
 $('callouts').addEventListener('input',e=>{
