@@ -58,6 +58,8 @@ input[type=text]{font-family:var(--f-mono);font-size:1.0625rem;font-weight:700;l
 .challenge.on{border-color:var(--gold);background:var(--gold);box-shadow:0 0 0 3px var(--gold-soft)}
 .challenge.on b{color:var(--panel)}
 .challenge.on input{accent-color:var(--panel)}
+.challenge.disabled{opacity:.45;cursor:not-allowed}
+.challenge.disabled input{cursor:not-allowed}
 body.ch{background:var(--ch-bg)}
 .ch-banner{display:flex;flex-direction:column;align-items:flex-start;gap:0;margin:-.75rem -.875rem 0;padding:.5rem .875rem;border-radius:.5rem .5rem 0 0;
   background:var(--gold);color:var(--panel);font-family:var(--f-display);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.8125rem}
@@ -147,15 +149,17 @@ footer a{color:var(--accent)}
       <p class="sub">Salvation's Edge, Verity. Dissezioni minime per le statue esterne.</p>
     </div>
     <div class="head-r">
-      <label class="challenge" id="chWrap" for="challenge" title="Forza Sfera, Cubo e Piramide. Nessuna forma pura contiene il simbolo della propria stanza.">
-        <input type="checkbox" id="challenge"><b>Challenge<span class="m-hide">: forme pure</span></b>
+      <label class="challenge" id="chWrap" for="challenge" title="Forza Sfera, Cubo e Piramide.">
+        <input type="checkbox" id="challenge"><b>Challenge</b>
+      </label>
+      <label class="challenge mode-toggle" id="modeWrap" for="insideMode" title="Passa dalla modalità Fuori alla modalità Dentro">
+        <input type="checkbox" id="insideMode"><b id="modeLabel">Fuori</b>
       </label>
       <button class="btn" id="reset" type="button">Reset</button>
       <details class="settings" id="settings">
         <summary class="btn" aria-label="Impostazioni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="m-hide">Impostazioni</span></summary>
         <div class="set-panel">
           <label class="toggle"><input type="checkbox" id="optAdv"><b>Advanced</b><small>Giri fino a 3 simboli, anticipando quelli della dissezione dopo</small></label>
-          <label class="toggle"><input type="checkbox" id="optExtra"><b>Chi sono e serrature</b><small>Mostra i selettori e il risultato da scartare in Challenge</small></label>
           <label class="toggle"><input type="checkbox" id="optShapes"><b>Forme per step</b><small>Mostra le forme delle statue dopo ogni step</small></label>
         </div>
       </details>
@@ -173,19 +177,16 @@ footer a{color:var(--accent)}
   </section>
 
 
-  <section>
+  <section id="outsideSection">
     <h2>Callout esterni</h2>
     <div class="lanes" id="outsideLanes"></div>
   </section>
-  <div class="challenge-extra" id="challengeExtra" hidden>
-    <div class="diss" aria-hidden="true"></div>
   <section id="challengeInputs" hidden>
     <h2>Chi sono</h2>
     <div class="picks" id="whoPick"></div>
     <h2>Serrature</h2>
     <div class="lanes" id="lockLanes"></div>
   </section>
-  </div>
   </div>
 
   <div class="result" id="result" aria-live="polite">
@@ -195,14 +196,14 @@ footer a{color:var(--accent)}
       <div class="lanes" id="finals"></div>
       
     </section>
-    <section>
+    <section id="stepsSection">
       <div class="row"><h2>Passi</h2><span class="hint">simbolo → statua su cui depositarlo</span></div>
       <div id="steps"></div>
     </section>
     <div id="discardSection" hidden><h2>Da scartare</h2><div id="discardResult" class="final"></div></div>
   </div>
 
-  <footer>Logica da <a href="https://github.com/seratne/salvations-edge-verity" target="_blank" rel="noopener">seratne/salvations-edge-verity</a>, estesa alle forme pure.</footer>
+
 </main>
 
 <script>
@@ -230,9 +231,9 @@ const shapeOf=p=>Object.keys(SHAPES).find(k=>SHAPES[k]===sortPair(p));
 
 // Esempio iniziale
 let state={inside:['C','S','T'],outside:['Cono','Prisma','Cilindro'],challenge:false};
-state.extra=false;state.who='';state.locks=['','',''];
+state.insideMode=false;state.who='';state.locks=['','',''];
 state.adv=false;state.shapes=true;
-try{state.challenge=localStorage.getItem('verity-challenge')==='1';state.adv=localStorage.getItem('verity-advanced')==='1';state.shapes=localStorage.getItem('verity-shapes')!=='0';state.extra=localStorage.getItem('verity-extra')==='1'}catch(e){}
+try{state.challenge=localStorage.getItem('verity-challenge')==='1';state.adv=localStorage.getItem('verity-advanced')==='1';state.shapes=localStorage.getItem('verity-shapes')!=='0'}catch(e){}
 
 /* ---------- Solver ---------- */
 // Dissezione: X depositato sulla statua i, Y sulla statua j: X e Y si scambiano.
@@ -393,6 +394,14 @@ function renderResult(){
   const ins=state.inside, out=state.outside;
   const insideOk=ins.every(Boolean)&&new Set(ins).size===3;
   const steps=$('steps'), finals=$('finals');
+  if(state.insideMode){
+    finals.innerHTML=state.locks.map(k=>{
+      const n=k?PURE[k]:'';
+      return n?`<div class="final">${svg(n)}<span class="nm">${n}</span><span class="cmp">${SYM[k]}</span></div>`:'<div class="final"><span class="msg">—</span></div>';
+    }).join('');
+    steps.innerHTML='';
+    return;
+  }
   if(!insideOk){
     finals.innerHTML=LANES.map(()=>'<div class="final"><span class="msg">—</span></div>').join('');
     steps.innerHTML=`<p class="msg">${ins.every(Boolean)?'<span class="msg err">I tre callout interni devono essere diversi.</span>':'Inserisci i callout interni.'}</p>`;
@@ -436,13 +445,18 @@ function renderResult(){
   }
   steps.innerHTML='<ol class="steps">'+path.map(m=>`<li><div>${stepText(m)}${state.shapes?`<div class="st-state">dopo: ${m.state.map(p=>shapeOf(p)).join(' · ')}</div>`:''}</div></li>`).join('')+'</ol>';
 }
-function renderChallenge(){
-  $('optExtra').checked=state.extra;
-  const visible=state.challenge&&state.extra;
-  $('challengeInputs').hidden=!visible;
-  $('challengeExtra').hidden=!visible;
-  $('discardSection').hidden=!visible;
-  if(!visible)return;
+function renderMode(){
+  const insideMode=state.challenge && state.insideMode;
+  $('insideMode').disabled=!state.challenge;
+  $('insideMode').checked=insideMode;
+  $('modeLabel').textContent=insideMode?'Dentro':'Fuori';
+  $('modeWrap').classList.toggle('on',insideMode);
+  $('modeWrap').classList.toggle('disabled',!state.challenge);
+  $('outsideSection').hidden=insideMode;
+  $('stepsSection').hidden=insideMode;
+  $('challengeInputs').hidden=!insideMode;
+  $('discardSection').hidden=!insideMode;
+  if(!insideMode)return;
   $('whoPick').innerHTML=SYM_KEYS.map(k=>`<button type="button" class="pick" data-who="${k}" aria-label="${SYM[k]}" title="${SYM[k]}" aria-pressed="${state.who===k}">${svg(k)}</button>`).join('');
   $('lockLanes').innerHTML=LANES.map((l,i)=>`<div class="lane"><span class="lane-label">${l}</span><div class="picks">${SYM_KEYS.filter(k=>k!==state.inside[i]).map(k=>`<button type="button" class="pick" data-lock="${i}" data-k="${k}" aria-label="${l}: ${SYM[k]}" title="${SYM[k]}" aria-pressed="${state.locks[i]===k}">${svg(k)}</button>`).join('')}</div><span class="pick-name">${SYM[state.locks[i]]||''}</span></div>`).join('');
   const ins=state.inside, locks=state.locks;
@@ -456,12 +470,12 @@ function renderChallenge(){
   }
   $('discardResult').innerHTML=discard?`${svg(discard)}<span class="nm">${SYM[discard]}</span>`:`<span class="msg">${msg}</span>`;
 }
-function render(){renderPickers();renderResult();renderChallenge()}
+function render(){renderPickers();renderResult();renderMode()}
 
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.who!==undefined){
-    state.who=state.who===b.dataset.who?'':b.dataset.who;renderChallenge();
+    state.who=state.who===b.dataset.who?'':b.dataset.who;renderMode();
   }else if(b.dataset.lock!==undefined){
     const i=+b.dataset.lock,k=b.dataset.k;
     if(k===state.inside[i]) return;
@@ -470,7 +484,7 @@ document.addEventListener('click',e=>{
     }else{
       setLockSelection(i,k);
     }
-    renderChallenge();
+    renderMode();renderResult();
   }else if(b.dataset.in!==undefined){
     const i=+b.dataset.in,k=b.dataset.k;
     if(state.inside[i]===k) state.inside[i]='';
@@ -499,13 +513,14 @@ $('callouts').addEventListener('input',e=>{
 });
 $('challenge').addEventListener('change',e=>{
   state.challenge=e.target.checked;
+  if(!state.challenge)state.insideMode=false;
   try{localStorage.setItem('verity-challenge',state.challenge?'1':'0')}catch(err){}
-  renderResult();renderChallenge();
+  renderResult();renderMode();
 });
-$('optExtra').addEventListener('change',e=>{
-  state.extra=e.target.checked;
-  try{localStorage.setItem('verity-extra',state.extra?'1':'0')}catch(err){}
-  renderChallenge();
+$('insideMode').addEventListener('change',e=>{
+  state.insideMode=state.challenge && e.target.checked;
+  renderResult();
+  renderMode();
 });
 $('optShapes').addEventListener('change',e=>{
   state.shapes=e.target.checked;
