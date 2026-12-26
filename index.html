@@ -1,4 +1,8 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}#discardSection{display:flex;flex-direction:column;align-items:flex-end;gap:.25rem;text-align:right;border-top:1px dashed var(--line);padding-top:.5rem}
+#discardSection[hidden],.challenge-extra[hidden]{display:none!important}
+#discardSection .final{align-items:flex-end}
+.challenge-extra{display:flex;flex-direction:column;gap:.5rem}
+</style></head><body>
 <title>Verity Solver</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -61,6 +65,9 @@ body.ch{background:var(--ch-bg)}
 .challenge input{width:1rem;height:1rem;margin:0;accent-color:var(--gold);flex:none}
 .challenge b{font-family:var(--f-display);letter-spacing:.06em;text-transform:uppercase;font-size:0.8125rem}
 .result{border:1.5px solid var(--line);border-radius:0.625rem;background:var(--panel);padding:0.75rem 0.875rem;display:flex;flex-direction:column;gap:0.75rem;min-width:0}
+#discardSection{width:100%;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:.25rem;text-align:left;border-top:2px dashed var(--line);padding-top:.5rem}
+#discardSection[hidden]{display:none!important}
+#discardSection .final{align-items:flex-start;text-align:left}
 .final{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
 .final svg{width:1.75rem;height:1.75rem;color:var(--accent)}
 .final .nm{font-family:var(--f-display);font-weight:700;font-size:1rem;color:var(--accent);letter-spacing:.03em}
@@ -148,6 +155,7 @@ footer a{color:var(--accent)}
         <summary class="btn" aria-label="Impostazioni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="m-hide">Impostazioni</span></summary>
         <div class="set-panel">
           <label class="toggle"><input type="checkbox" id="optAdv"><b>Advanced</b><small>Giri fino a 3 simboli, anticipando quelli della dissezione dopo</small></label>
+          <label class="toggle"><input type="checkbox" id="optExtra"><b>Chi sono e serrature</b><small>Mostra i selettori e il risultato da scartare in Challenge</small></label>
           <label class="toggle"><input type="checkbox" id="optShapes"><b>Forme per step</b><small>Mostra le forme delle statue dopo ogni step</small></label>
         </div>
       </details>
@@ -164,10 +172,20 @@ footer a{color:var(--accent)}
     <div class="lanes" id="insideLanes"></div>
   </section>
 
+
   <section>
     <h2>Callout esterni</h2>
     <div class="lanes" id="outsideLanes"></div>
   </section>
+  <div class="challenge-extra" id="challengeExtra" hidden>
+    <div class="diss" aria-hidden="true"></div>
+  <section id="challengeInputs" hidden>
+    <h2>Chi sono</h2>
+    <div class="picks" id="whoPick"></div>
+    <h2>Serrature</h2>
+    <div class="lanes" id="lockLanes"></div>
+  </section>
+  </div>
   </div>
 
   <div class="result" id="result" aria-live="polite">
@@ -175,11 +193,13 @@ footer a{color:var(--accent)}
     <section>
       <div class="row" style="justify-content:space-between"><h2>Forme finali</h2></div>
       <div class="lanes" id="finals"></div>
+      
     </section>
     <section>
       <div class="row"><h2>Passi</h2><span class="hint">simbolo → statua su cui depositarlo</span></div>
       <div id="steps"></div>
     </section>
+    <div id="discardSection" hidden><h2>Da scartare</h2><div id="discardResult" class="final"></div></div>
   </div>
 
   <footer>Logica da <a href="https://github.com/seratne/salvations-edge-verity" target="_blank" rel="noopener">seratne/salvations-edge-verity</a>, estesa alle forme pure.</footer>
@@ -210,8 +230,9 @@ const shapeOf=p=>Object.keys(SHAPES).find(k=>SHAPES[k]===sortPair(p));
 
 // Esempio iniziale
 let state={inside:['C','S','T'],outside:['Cono','Prisma','Cilindro'],challenge:false};
+state.extra=false;state.who='';state.locks=['','',''];
 state.adv=false;state.shapes=true;
-try{state.challenge=localStorage.getItem('verity-challenge')==='1';state.adv=localStorage.getItem('verity-advanced')==='1';state.shapes=localStorage.getItem('verity-shapes')!=='0'}catch(e){}
+try{state.challenge=localStorage.getItem('verity-challenge')==='1';state.adv=localStorage.getItem('verity-advanced')==='1';state.shapes=localStorage.getItem('verity-shapes')!=='0';state.extra=localStorage.getItem('verity-extra')==='1'}catch(e){}
 
 /* ---------- Solver ---------- */
 // Dissezione: X depositato sulla statua i, Y sulla statua j: X e Y si scambiano.
@@ -269,6 +290,40 @@ function autoComplete(){
     const missing=SYM_KEYS.find(k=>!set.includes(k));
     state.inside=state.inside.map(k=>k||missing);
   }
+}
+function autoCompleteLocks(){
+  const set=state.locks.filter(Boolean);
+  if(set.length===2&&new Set(set).size===2){
+    const missing=SYM_KEYS.find(k=>!set.includes(k));
+    const empty=state.locks.findIndex(k=>!k);
+    if(empty>=0&&missing!==state.inside[empty]) state.locks[empty]=missing;
+  }
+}
+function reconcileLocks(){
+  const used=new Set();
+  state.locks=state.locks.map((k,i)=>{
+    if(!k||k===state.inside[i]||used.has(k)) return '';
+    used.add(k); return k;
+  });
+  autoCompleteLocks();
+}
+function setLockSelection(lane,symbol){
+  // Trova una permutazione completa compatibile con i callout interni,
+  // mantenendo quante più selezioni precedenti possibile.
+  const permutations=[];
+  const build=(arr,left)=>{
+    if(!left.length){permutations.push(arr);return;}
+    left.forEach((k,i)=>build([...arr,k],[...left.slice(0,i),...left.slice(i+1)]));
+  };
+  build([],SYM_KEYS);
+  const valid=permutations.filter(a=>a[lane]===symbol&&a.every((k,i)=>k!==state.inside[i]));
+  if(!valid.length)return false;
+  valid.sort((a,b)=>{
+    const score=x=>x.reduce((n,k,i)=>n+(state.locks[i]===k?1:0),0);
+    return score(b)-score(a);
+  });
+  state.locks=valid[0];
+  return true;
 }
 function stepText(m){
   // simbolo -> statua su cui depositarlo
@@ -381,11 +436,42 @@ function renderResult(){
   }
   steps.innerHTML='<ol class="steps">'+path.map(m=>`<li><div>${stepText(m)}${state.shapes?`<div class="st-state">dopo: ${m.state.map(p=>shapeOf(p)).join(' · ')}</div>`:''}</div></li>`).join('')+'</ol>';
 }
-function render(){renderPickers();renderResult()}
+function renderChallenge(){
+  $('optExtra').checked=state.extra;
+  const visible=state.challenge&&state.extra;
+  $('challengeInputs').hidden=!visible;
+  $('challengeExtra').hidden=!visible;
+  $('discardSection').hidden=!visible;
+  if(!visible)return;
+  $('whoPick').innerHTML=SYM_KEYS.map(k=>`<button type="button" class="pick" data-who="${k}" aria-label="${SYM[k]}" title="${SYM[k]}" aria-pressed="${state.who===k}">${svg(k)}</button>`).join('');
+  $('lockLanes').innerHTML=LANES.map((l,i)=>`<div class="lane"><span class="lane-label">${l}</span><div class="picks">${SYM_KEYS.filter(k=>k!==state.inside[i]).map(k=>`<button type="button" class="pick" data-lock="${i}" data-k="${k}" aria-label="${l}: ${SYM[k]}" title="${SYM[k]}" aria-pressed="${state.locks[i]===k}">${svg(k)}</button>`).join('')}</div><span class="pick-name">${SYM[state.locks[i]]||''}</span></div>`).join('');
+  const ins=state.inside, locks=state.locks;
+  const idx=ins.indexOf(state.who);
+  let msg='Seleziona chi sei e le tre serrature.';
+  let discard='';
+  if(ins.every(Boolean)&&new Set(ins).size===3&&state.who&&locks.every(Boolean)){
+    const keep=locks[idx];
+    if(keep===state.who) msg='La serratura coincide con la tua forma: ricontrolla i callout.';
+    else discard=SYM_KEYS.find(k=>k!==state.who&&k!==keep);
+  }
+  $('discardResult').innerHTML=discard?`${svg(discard)}<span class="nm">${SYM[discard]}</span>`:`<span class="msg">${msg}</span>`;
+}
+function render(){renderPickers();renderResult();renderChallenge()}
 
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.in!==undefined){
+  if(b.dataset.who!==undefined){
+    state.who=state.who===b.dataset.who?'':b.dataset.who;renderChallenge();
+  }else if(b.dataset.lock!==undefined){
+    const i=+b.dataset.lock,k=b.dataset.k;
+    if(k===state.inside[i]) return;
+    if(state.locks[i]===k){
+      state.locks[i]='';
+    }else{
+      setLockSelection(i,k);
+    }
+    renderChallenge();
+  }else if(b.dataset.in!==undefined){
     const i=+b.dataset.in,k=b.dataset.k;
     if(state.inside[i]===k) state.inside[i]='';
     else{
@@ -393,12 +479,13 @@ document.addEventListener('click',e=>{
       state.inside=state.inside.map((v,j)=>j!==i&&v===k?'':v);
       state.inside[i]=k; autoComplete();
     }
+    reconcileLocks();
     render();
   }else if(b.dataset.out!==undefined){
     const i=+b.dataset.out,k=b.dataset.k;
     state.outside[i]=state.outside[i]===k?'':k; render();
   }else if(b.id==='reset'){
-    state.inside=['','',''];state.outside=['','',''];$('callouts').value='';render();$('callouts').focus();
+    state.inside=['','',''];state.outside=['','',''];state.who='';state.locks=['','',''];$('callouts').value='';render();$('callouts').focus();
   }
 });
 $('callouts').addEventListener('input',e=>{
@@ -407,12 +494,18 @@ $('callouts').addEventListener('input',e=>{
   const map={C:'C',S:'S',Q:'S',T:'T'};
   state.inside=[0,1,2].map(i=>raw[i]?map[raw[i]]:'');
   if(raw.length===2) autoComplete();
+  reconcileLocks();
   render();
 });
 $('challenge').addEventListener('change',e=>{
   state.challenge=e.target.checked;
   try{localStorage.setItem('verity-challenge',state.challenge?'1':'0')}catch(err){}
-  renderResult();
+  renderResult();renderChallenge();
+});
+$('optExtra').addEventListener('change',e=>{
+  state.extra=e.target.checked;
+  try{localStorage.setItem('verity-extra',state.extra?'1':'0')}catch(err){}
+  renderChallenge();
 });
 $('optShapes').addEventListener('change',e=>{
   state.shapes=e.target.checked;
