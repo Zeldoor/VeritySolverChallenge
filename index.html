@@ -449,7 +449,7 @@ function renderMode(){
   const insideMode=state.challenge && state.insideMode;
   $('insideMode').disabled=!state.challenge;
   $('insideMode').checked=insideMode;
-  $('modeLabel').textContent=insideMode?'Dentro':'Fuori';
+  $('modeLabel').textContent=insideMode?'Dentro':'Dentro';
   $('modeWrap').classList.toggle('on',insideMode);
   $('modeWrap').classList.toggle('disabled',!state.challenge);
   $('outsideSection').hidden=insideMode;
